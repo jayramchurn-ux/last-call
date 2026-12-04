@@ -3,7 +3,7 @@ import type { Screen } from '../App';
 import { TopBar, useToast } from '../App';
 import { Mat } from '../Mat';
 import type { Store } from '../store';
-import { uid } from '../util';
+import { uid, words } from '../util';
 
 export function Home({ store, go }: { store: Store; go: (s: Screen) => void }) {
   const say = useToast();
@@ -14,26 +14,26 @@ export function Home({ store, go }: { store: Store; go: (s: Screen) => void }) {
   return (
     <main className="app">
       <TopBar go={go} />
-      <div className="matwrap"><Mat vibe="classic" name="Last Orders" sub="crawls · dares · imposter" /></div>
+      <div className="matwrap"><Mat vibe="classic" name="Last Call" sub="crawls · dares · imposter" /></div>
       <div style={{ textAlign: 'center', display: 'grid', gap: 8 }}>
-        <h1 className="h1">Plan the route. Play the night.</h1>
-        <p className="lede">Pick a crawl, add the squad, and every pub brings its own games, dares and secret missions. Directions to the next bar are one tap away.</p>
+        <h1 className="h1">Plan the night. Play the night.</h1>
+        <p className="lede">Out on a pub crawl or in on the sofa, every stop brings its own look, games, dares and secret missions. Rate the cards and the places, and the next night gets better.</p>
       </div>
 
       {s && !s.ended && (
         <div className="card accent">
-          <h2 className="h2">{s.crawl.name || 'Your crawl'} is still going</h2>
-          <p className="small">Stop {s.idx + 1} of {s.crawl.stops.length}: {s.crawl.stops[s.idx]?.name}</p>
+          <h2 className="h2">{s.crawl.name || 'Your night'} is still going</h2>
+          <p className="small">{words(s.crawl).Stop} {s.idx + 1} of {s.crawl.stops.length}: {s.crawl.stops[s.idx]?.name}</p>
           <button className="btn ghost" style={{ color: 'var(--ink)', boxShadow: 'inset 0 0 0 2px var(--ink)' }} type="button" onClick={() => go({ name: 'live' })}>Back to the night</button>
         </div>
       )}
 
       <section style={{ display: 'grid', gap: 10 }}>
         <div className="row" style={{ alignItems: 'baseline', justifyContent: 'space-between' }}>
-          <h2 className="h2">Your crawls</h2>
+          <h2 className="h2">Your nights</h2>
           <span className="small">Saved on this phone</span>
         </div>
-        {crawls.length === 0 && <p className="small">No crawls yet. Build your first one below.</p>}
+        {crawls.length === 0 && <p className="small">Nothing saved yet. Build your first night below.</p>}
         {crawls.map(c => {
           const first = c.stops[0];
           return (
@@ -41,7 +41,7 @@ export function Home({ store, go }: { store: Store; go: (s: Screen) => void }) {
               <Mat vibe={first?.vibe ?? 'classic'} name={c.name} className="" />
               <div>
                 <h3 style={{ fontSize: 18, fontWeight: 800 }}>{c.name || 'Untitled crawl'}</h3>
-                <p className="small">{[c.city, `${c.stops.length} stops`, c.squad.length ? `${c.squad.length} players` : ''].filter(Boolean).join(' · ')}</p>
+                <p className="small">{[words(c).kind, c.city, `${c.stops.length} ${words(c).stops}`, c.squad.length ? `${c.squad.length} players` : ''].filter(Boolean).join(' · ')}</p>
               </div>
               <div className="acts">
                 <button className="btn sm" type="button" disabled={!c.stops.length} onClick={() => go({ name: 'setup', id: c.id })}>Start</button>
@@ -58,7 +58,10 @@ export function Home({ store, go }: { store: Store; go: (s: Screen) => void }) {
             </article>
           );
         })}
-        <button className="btn alt wide" type="button" onClick={() => go({ name: 'build' })}>Build a new crawl</button>
+        <div className="row">
+          <button className="btn alt" type="button" onClick={() => go({ name: 'build', mode: 'crawl' })}>New pub crawl</button>
+          <button className="btn alt" type="button" onClick={() => go({ name: 'build', mode: 'home' })}>New night in</button>
+        </div>
       </section>
 
       <p className="small" style={{ textAlign: 'center' }}>Over-18s only. Drink water, know your last train, and look after each other.</p>

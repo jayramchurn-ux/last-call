@@ -1,4 +1,4 @@
-import type { Place, Player, Session } from './types';
+import type { Crawl, Place, Player, Session } from './types';
 
 export const uid = () => Math.random().toString(36).slice(2, 10);
 
@@ -48,3 +48,13 @@ export function clock(t: number) {
   const d = new Date(t);
   return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
+
+export const isHome = (c: Crawl) => c.mode === 'home';
+/** Words that change between a pub crawl and a night in. */
+export function words(c: Crawl) {
+  return isHome(c)
+    ? { stop: 'round', stops: 'rounds', Stop: 'Round', Stops: 'Rounds', kind: 'Night in' }
+    : { stop: 'pub', stops: 'pubs', Stop: 'Pub', Stops: 'Pubs', kind: 'Pub crawl' };
+}
+/** Missions and bingo squares that need a bar or strangers make no sense on the sofa. */
+export const homeSafe = (t: string) => !/stranger|staff|bartender|barman|regular|bouncer|table with|sticky carpet|fruit machine/i.test(t);

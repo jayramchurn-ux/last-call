@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
 import { useToast } from '../App';
-import { BINGO_GENERAL } from '../data/content';
+import { BINGO_GENERAL, BINGO_HOME } from '../data/content';
 import { VIBES } from '../data/vibes';
 import type { Store } from '../store';
 import type { Session } from '../types';
 import { addLog, award } from '../session';
-import { active } from '../util';
+import { active, homeSafe, isHome, words } from '../util';
 
 const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
 
@@ -22,8 +22,10 @@ export function Bingo({ store }: { store: Store }) {
   const s = store.session as Session;
   const stop = s.crawl.stops[s.idx];
   const squares = useMemo(() => {
-    const vb = seeded(VIBES[stop.vibe].bingo, stop.id).slice(0, 4);
-    const gen = seeded(BINGO_GENERAL, stop.id + s.started).slice(0, 5);
+    const home = isHome(s.crawl);
+    const vb = seeded(VIBES[stop.vibe].bingo.filter(t => !home || homeSafe(t)), stop.id).slice(0, 4);
+    const general = home ? [...BINGO_GENERAL.filter(homeSafe), ...BINGO_HOME] : BINGO_GENERAL;
+    const gen = seeded(general, stop.id + s.started).slice(0, 9 - vb.length);
     return seeded([...vb, ...gen], 'x' + stop.id);
   }, [stop.id, s.started]);
   const marks = s.bingo[stop.id] ?? Array(9).fill(false);
@@ -43,7 +45,7 @@ export function Bingo({ store }: { store: Store }) {
 
   return (
     <>
-      <p className="lede">A fresh card for every pub. Spot it, tap it. Every line gives the whole squad a point.</p>
+      <p className="lede">A fresh card for every {words(s.crawl).stop}. Spot it, tap it. Every line gives the whole squad a point.</p>
       <div className="bingo">
         {squares.map((t, i) => <button key={i} type="button" aria-pressed={!!marks[i]} onClick={() => tap(i)}>{t}</button>)}
       </div>

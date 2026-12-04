@@ -43,9 +43,22 @@ export const STARTER_CRAWLS: Crawl[] = [
   },
 ];
 
-export function blankCrawl(id: string): Crawl {
+STARTER_CRAWLS.push({
+  id: 'house-party', mode: 'home', name: 'Big Night In', city: '',
+  start: { name: '', addr: '' }, squad: ['Roz', 'Dylan', 'Gregor', 'Jay', 'Rob', 'AT'], updated: -1,
+  stops: [
+    { id: 'pre', name: 'Pre-drinks', addr: '', vibe: 'cocktail', stay: 45, order: 'Host makes a signature cocktail. Everyone rates it.', note: 'Get the playlist going before anyone sits down.' },
+    { id: 'food', name: 'Takeaway', addr: '', vibe: 'pies', stay: 40, order: 'Whatever the group vote says. Loser of the last game orders.', note: 'Order before the menu argument starts.' },
+    { id: 'games', name: 'Games night', addr: '', vibe: 'sofa', stay: 60, order: 'Something in a can. Nobody wants spills on the cards.' },
+    { id: 'karaoke', name: 'Living room karaoke', addr: '', vibe: 'karaoke', stay: 45, order: 'Water. Your voice will thank you.', note: 'Lyrics videos on the TV work fine.' },
+    { id: 'horror', name: 'Horror hour', addr: '', vibe: 'gothic', stay: 60, order: 'Popcorn. Lights off.', note: 'First person to scream picks a forfeit.' },
+    { id: 'nightcap', name: 'Nightcap', addr: '', vibe: 'whisky', stay: 30, order: 'One last dram or a cup of tea.', bonus: true, note: 'Bonus round for whoever is still awake.' },
+  ],
+});
+
+export function blankCrawl(id: string, mode: 'crawl' | 'home' = 'crawl'): Crawl {
   return {
-    id, name: '', city: '', start: { name: '', addr: '' }, squad: [], updated: Date.now(),
+    id, mode, name: '', city: '', start: { name: '', addr: '' }, squad: [], updated: Date.now(),
     stops: [],
   };
 }

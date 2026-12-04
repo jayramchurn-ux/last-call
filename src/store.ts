@@ -4,17 +4,25 @@ import { STARTER_CRAWLS } from './data/templates';
 
 const KEY = 'lastorders.v1';
 
-interface Saved { crawls: Crawl[]; session: Session | null }
+/** text of a card -> 1 liked, -1 disliked */
+export type Ratings = Record<string, 1 | -1>;
+
+interface Saved { crawls: Crawl[]; session: Session | null; ratings: Ratings; seeded: string[] }
 
 function load(): Saved {
+  let s: Saved | null = null;
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) {
-      const s = JSON.parse(raw) as Saved;
-      if (Array.isArray(s.crawls) && s.crawls.length) return s;
-    }
+    if (raw) s = JSON.parse(raw) as Saved;
   } catch { /* storage blocked: run in memory */ }
-  return { crawls: STARTER_CRAWLS.map(c => ({ ...c })), session: null };
+  if (!s || !Array.isArray(s.crawls)) s = { crawls: [], session: null, ratings: {}, seeded: [] };
+  s.ratings ??= {};
+  s.seeded ??= s.crawls.map(c => c.id);
+  // Give everyone new starter templates once, without bringing back ones they deleted.
+  for (const c of STARTER_CRAWLS) {
+    if (!s.seeded.includes(c.id)) { s.crawls.push(structuredClone(c)); s.seeded.push(c.id); }
+  }
+  return s;
 }
 
 function save(s: Saved) {
@@ -28,6 +36,7 @@ export function useStore() {
   return {
     crawls: state.crawls,
     session: state.session,
+    ratings: state.ratings,
     saveCrawl(c: Crawl) {
       setState(s => {
         const c2 = { ...c, updated: Date.now() };
@@ -38,6 +47,29 @@ export function useStore() {
     deleteCrawl(id: string) {
       setState(s => ({ ...s, crawls: s.crawls.filter(x => x.id !== id) }));
     },
+    /** Like or dislike a card. Tapping the same button again clears it. */
+    rate(text: string, v: 1 | -1) {
+      setState(s => {
+        const r = { ...s.ratings };
+        if (r[text] === v) delete r[text]; else r[text] = v;
+        return { ...s, ratings: r };
+      });
+    },
+    /** Add tonight's likes and dislikes for each stop onto the saved crawl. */
+    keepVotes(sess: Session) {
+      const votes = sess.votes ?? {};
+      if (!Object.keys(votes).length) return;
+      setState(s => ({
+        ...s,
+        crawls: s.crawls.map(c => (c.id !== sess.crawl.id ? c : {
+          ...c,
+          stops: c.stops.map(st => {
+            const v = votes[st.id];
+            return v ? { ...st, likes: (st.likes ?? 0) + v.up, dislikes: (st.dislikes ?? 0) + v.down } : st;
+          }),
+        })),
+      }));
+    },
     setSession(fn: Session | null | ((s: Session) => Session)) {
       setState(s => ({
         ...s,
@@ -47,3 +79,14 @@ export function useStore() {
   };
 }
 export type Store = ReturnType<typeof useStore>;
+
+/** Drop disliked cards and deal liked ones twice as often. */
+export function weigh(list: string[], r: Ratings) {
+  const out: string[] = [];
+  for (const t of list) {
+    if (r[t] === -1) continue;
+    out.push(t);
+    if (r[t] === 1) out.push(t);
+  }
+  return out.length ? out : list;
+}

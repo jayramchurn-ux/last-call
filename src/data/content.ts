@@ -127,6 +127,11 @@ export const BINGO_GENERAL: string[] = [
   'Story everyone has heard before', 'Crisps shared', 'Someone goes to the wrong toilet',
 ];
 
+export const BINGO_HOME: string[] = [
+  'Doorbell goes', 'Takeaway arrives late', 'Someone hogs the music', 'Neighbour complains', 'Phone charger hunt',
+  'Someone raids the fridge', 'Group photo on the sofa', 'Someone says "one more game"',
+];
+
 export const IMPOSTER: Record<string, string[]> = {
   'Drinks': ['Guinness', 'Mojito', 'Prosecco', 'Tequila', 'Irn-Bru', 'Espresso martini', 'Cider', 'Whisky'],
   'Bar snacks': ['Scampi fries', 'Pork scratchings', 'Peanuts', 'Pickled egg', 'Cheese toastie', 'Chips and gravy'],

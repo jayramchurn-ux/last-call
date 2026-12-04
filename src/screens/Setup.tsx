@@ -4,7 +4,7 @@ import { TopBar, useToast } from '../App';
 import { Mat } from '../Mat';
 import type { Store } from '../store';
 import type { Level, Session } from '../types';
-import { PLAYER_COLOURS, uid } from '../util';
+import { PLAYER_COLOURS, uid, words } from '../util';
 
 const LEVELS: [Level, string, string][] = [
   [1, 'Mild', 'Safe for the work night out'],
@@ -49,7 +49,7 @@ export function Setup({ store, id, go }: { store: Store; id: string; go: (s: Scr
   return (
     <main className="app">
       <TopBar go={go} right={<button className="btn sm ghost" type="button" onClick={() => go({ name: 'home' })}>Back</button>} />
-      <div className="matwrap"><Mat vibe={crawl.stops[0]?.vibe ?? 'classic'} name={crawl.name} sub={`${crawl.stops.length} stops · ${crawl.city}`} /></div>
+      <div className="matwrap"><Mat vibe={crawl.stops[0]?.vibe ?? 'classic'} name={crawl.name} sub={[`${crawl.stops.length} ${words(crawl).stops}`, crawl.city].filter(Boolean).join(' · ')} /></div>
       <h1 className="h1" style={{ textAlign: 'center' }}>Who is out tonight?</h1>
 
       <section className="card">

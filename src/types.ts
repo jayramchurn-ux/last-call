@@ -1,6 +1,6 @@
 export type VibeKey =
   | 'brewery' | 'arcade' | 'gothic' | 'pies' | 'georgian' | 'bierhall'
-  | 'cocktail' | 'irish' | 'whisky' | 'classic' | 'rooftop' | 'karaoke';
+  | 'cocktail' | 'irish' | 'whisky' | 'classic' | 'rooftop' | 'karaoke' | 'sofa';
 
 export interface Place { name: string; addr: string }
 
@@ -11,10 +11,15 @@ export interface Stop extends Place {
   order?: string;      // what to drink here
   note?: string;       // facts, warnings
   bonus?: boolean;     // secret side mission, unlocks after the main route
+  likes?: number;      // running totals across every night this crawl was played
+  dislikes?: number;
 }
+
+export type Mode = 'crawl' | 'home';
 
 export interface Crawl {
   id: string;
+  mode?: Mode;         // missing means a pub crawl
   name: string;
   city: string;
   start: Place;
@@ -40,5 +45,6 @@ export interface Session {
   bingo: Record<string, boolean[]>;   // stop id -> 9 cells
   tally: Record<string, Record<string, number>>; // player id -> stat -> count
   log: LogItem[];
+  votes?: Record<string, { up: number; down: number }>; // stop id -> tonight's likes
   ended?: number;
 }

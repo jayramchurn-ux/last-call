@@ -6,7 +6,8 @@ import { VIBES } from '../data/vibes';
 import type { Store } from '../store';
 import type { Session } from '../types';
 import { addLog, award } from '../session';
-import { clock, directionsUrl, mins, pick } from '../util';
+import { clock, directionsUrl, isHome, mins, pick, words } from '../util';
+import { Vote } from '../Rate';
 import { GamesHub } from '../games/Hub';
 
 type Tab = 'pub' | 'games' | 'scores';
@@ -26,7 +27,7 @@ export function Live({ store, go }: { store: Store; go: (s: Screen) => void }) {
         <div className="in">
           {(['pub', 'games', 'scores'] as Tab[]).map(t => (
             <button key={t} type="button" aria-current={tab === t ? 'page' : undefined} onClick={() => { setTab(t); window.scrollTo({ top: 0 }); }}>
-              {t === 'pub' ? 'The pub' : t === 'games' ? 'Games' : 'Scores'}
+              {t === 'pub' ? (isHome(s.crawl) ? 'This round' : 'The pub') : t === 'games' ? 'Games' : 'Scores'}
             </button>
           ))}
         </div>
@@ -57,6 +58,13 @@ function PubTab({ store, go }: { store: Store; go: (s: Screen) => void }) {
   useEffect(() => { setTodo(pick(v.todo)); }, [stop.id]);
 
   const mainCount = stops.filter(x => !x.bonus).length;
+  const home_ = isHome(s.crawl);
+  const w = words(s.crawl);
+  const vt = s.votes?.[stop.id] ?? { up: 0, down: 0 };
+  const vote = (k: 'up' | 'down') => store.setSession(x => {
+    const cur = x.votes?.[stop.id] ?? { up: 0, down: 0 };
+    return { ...x, votes: { ...x.votes, [stop.id]: { ...cur, [k]: cur[k] + 1 } } };
+  });
   const goTo = (i: number) => {
     store.setSession(x => ({ ...x, idx: i, arrived: Date.now() }));
     addLog(store, `Arrived at ${stops[i].name}.`);
@@ -68,21 +76,23 @@ function PubTab({ store, go }: { store: Store; go: (s: Screen) => void }) {
         {stops.map((x, i) => (
           <span key={x.id} style={{ display: 'contents' }}>
             {i > 0 && <i />}
-            <button type="button" className={i < s.idx ? 'done' : i === s.idx ? 'cur' : ''} aria-label={`Stop ${i + 1}: ${x.name}`} onClick={() => goTo(i)}>{x.bonus ? '?' : i + 1}</button>
+            <button type="button" className={i < s.idx ? 'done' : i === s.idx ? 'cur' : ''} aria-label={`${w.Stop} ${i + 1}: ${x.name}`} onClick={() => goTo(i)}>{x.bonus ? '?' : i + 1}</button>
           </span>
         ))}
       </div>
 
-      <div className="matwrap"><Mat key={stop.id} vibe={stop.vibe} name={stop.name} sub={stop.bonus ? 'bonus round' : `stop ${s.idx + 1} of ${mainCount}`} /></div>
+      <div className="matwrap"><Mat key={stop.id} vibe={stop.vibe} name={stop.name} sub={stop.bonus ? 'bonus round' : `${w.stop} ${s.idx + 1} of ${mainCount}`} /></div>
       <div style={{ display: 'grid', gap: 4 }}>
         <p className="kick">{v.label}</p>
         <h1 className="venue">{stop.name}</h1>
-        <p className="small" style={{ textAlign: 'center' }}>{stop.addr}</p>
+        {!home_ && <p className="small" style={{ textAlign: 'center' }}>{stop.addr}</p>}
       </div>
 
-      <div className="row">
-        <a className="btn" href={directionsUrl(stop, prev)} target="_blank" rel="noreferrer">Walk here from {prev.name || 'start'}</a>
-      </div>
+      {!home_ && (
+        <div className="row">
+          <a className="btn" href={directionsUrl(stop, prev)} target="_blank" rel="noreferrer">Walk here from {prev.name || 'start'}</a>
+        </div>
+      )}
 
       <section className="card">
         <div className="row" style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
@@ -91,13 +101,19 @@ function PubTab({ store, go }: { store: Store; go: (s: Screen) => void }) {
         <div style={{ height: 10, borderRadius: 6, background: 'rgba(0,0,0,.3)', overflow: 'hidden' }}>
           <div style={{ width: `${pct}%`, height: '100%', background: pct >= 100 ? 'var(--accent)' : 'var(--accent2)', transition: 'width .6s' }} />
         </div>
-        {pct >= 100 && next && <p className="small">Time is up. Drink up and head to {next.name}.</p>}
+        {pct >= 100 && next && <p className="small">Time is up. {home_ ? `On to ${next.bonus ? 'the bonus round' : next.name}.` : `Drink up and head to ${next.bonus ? 'the bonus round' : next.name}.`}</p>}
         <div className="info">
-          {stop.order && <div><b>Order this</b>{stop.order}</div>}
+          {stop.order && <div><b>{home_ ? 'On the menu' : 'Order this'}</b>{stop.order}</div>}
           <div><b>Do this here</b>{todo} <button className="btn sm ghost" style={{ marginTop: 8 }} type="button" onClick={() => setTodo(pick(v.todo, todo))}>Another</button></div>
           {stop.note && <div><b>Good to know</b>{stop.note}</div>}
-          {s.idx >= 2 && <div><b>Pace check</b>Get a round of water in before the next stop.</div>}
+          {s.idx >= 2 && <div><b>Pace check</b>Get a round of water in before the next {w.stop}.</div>}
         </div>
+      </section>
+
+      <section className="card">
+        <h2 className="h2">Rate {stop.name}</h2>
+        <Vote label={`Rate ${stop.name}`} up={vt.up} down={vt.down} onUp={() => vote('up')} onDown={() => vote('down')} />
+        <p className="small">Pass the phone round, one tap each. Totals are saved with the {w.kind.toLowerCase()} so you know what to keep next time{(stop.likes || stop.dislikes) ? ` (so far: ${stop.likes ?? 0} loved, ${stop.dislikes ?? 0} not)` : ''}.</p>
       </section>
 
       <section className="card">
@@ -117,19 +133,19 @@ function PubTab({ store, go }: { store: Store; go: (s: Screen) => void }) {
       <section className="card accent">
         {next ? (
           <>
-            <p className="small">{next.bonus ? 'Secret bonus round unlocked' : `Next up: stop ${s.idx + 2}`}</p>
+            <p className="small">{next.bonus ? 'Secret bonus round unlocked' : `Next up: ${w.stop} ${s.idx + 2}`}</p>
             <h2 className="h2">{next.bonus ? 'The bonus round' : next.name}</h2>
             <div className="row">
-              <a className="btn ghost" style={{ color: 'var(--ink)', boxShadow: 'inset 0 0 0 2px var(--ink)' }} href={directionsUrl(next, stop)} target="_blank" rel="noreferrer">Directions</a>
-              <button className="btn alt" type="button" onClick={() => { goTo(s.idx + 1); say(`On to ${next.name}.`); }}>We are here</button>
+              {!home_ && <a className="btn ghost" style={{ color: 'var(--ink)', boxShadow: 'inset 0 0 0 2px var(--ink)' }} href={directionsUrl(next, stop)} target="_blank" rel="noreferrer">Directions</a>}
+              <button className="btn alt" type="button" onClick={() => { goTo(s.idx + 1); say(next.bonus ? 'Bonus round unlocked.' : `On to ${next.name}.`); }}>{home_ ? 'Start this round' : 'We are here'}</button>
             </div>
           </>
         ) : (
           <>
-            <p className="small">That is the last stop</p>
-            <h2 className="h2">Home time</h2>
+            <p className="small">That is the last {w.stop}</p>
+            <h2 className="h2">{home_ ? 'That is a wrap' : 'Home time'}</h2>
             <div className="row">
-              <a className="btn ghost" style={{ color: 'var(--ink)', boxShadow: 'inset 0 0 0 2px var(--ink)' }} href={directionsUrl(home, stop)} target="_blank" rel="noreferrer">Route to {home.name || 'home'}</a>
+              {!home_ && <a className="btn ghost" style={{ color: 'var(--ink)', boxShadow: 'inset 0 0 0 2px var(--ink)' }} href={directionsUrl(home, stop)} target="_blank" rel="noreferrer">Route to {home.name || 'home'}</a>}
               <button className="btn alt" type="button" onClick={() => { store.setSession(x => ({ ...x, ended: Date.now() })); go({ name: 'recap' }); }}>End the night</button>
             </div>
           </>

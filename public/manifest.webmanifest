@@ -1,6 +1,6 @@
 {
-  "name": "Last Orders",
-  "short_name": "Last Orders",
+  "name": "Last Call",
+  "short_name": "Last Call",
   "description": "Pub crawls with games, dares, imposter and live directions.",
   "start_url": "/",
   "display": "standalone",

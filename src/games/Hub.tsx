@@ -7,13 +7,14 @@ import { Imposter } from './Imposter';
 import { ForfeitWheel } from './Wheel';
 import { Bingo } from './Bingo';
 import { Missions } from './Missions';
+import { words } from '../util';
 
 type G = 'td' | 'wyr' | 'nhie' | 'ml' | 'imp' | 'wheel' | 'bingo' | 'mission';
 
 const GAMES: [G, string, string][] = [
   ['imp', 'Imposter', 'One of you has the wrong word. Bluff, argue, vote.'],
   ['td', 'Truth or Dare', 'The app picks who is in the hot seat.'],
-  ['mission', 'Secret missions', 'Pass the phone. Everyone gets a secret task for this pub.'],
+  ['mission', 'Secret missions', 'Pass the phone. Everyone gets a secret task.'],
   ['ml', 'Most likely to', 'Vote someone in. Titles carry to the recap.'],
   ['wyr', 'Would you rather', 'Pick a side and defend it.'],
   ['nhie', 'Never have I ever', 'Fingers down, stories out.'],
@@ -50,9 +51,9 @@ export function GamesHub({ store }: { store: Store }) {
   return (
     <>
       <div style={{ display: 'grid', gap: 4 }}>
-        <p className="kick" style={{ textAlign: 'left' }}>Playing at {stop.name}</p>
+        <p className="kick" style={{ textAlign: 'left' }}>{words(s.crawl).Stop}: {stop.name}</p>
         <h1 className="h1">Games</h1>
-        <p className="lede">Missions, bingo and dares change with each pub. This one is a {v.label.toLowerCase()}.</p>
+        <p className="lede">Missions, bingo and the look change every {words(s.crawl).stop}. This one is {v.label.toLowerCase()}. Tap Like or Nah on any card to tune the deck.</p>
       </div>
       <div className="gamegrid">
         {GAMES.map(([k, t, d]) => (

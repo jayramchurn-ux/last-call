@@ -1,6 +1,6 @@
-# Last Orders
+# Last Call
 
-Pub crawls with games. Build a route, add the squad, and every venue re-skins the app with its own look, missions and bingo card. Google Maps walking directions to the next pub are one tap away.
+Pub crawls and nights in, with games. Build a route (or a set of rounds at home), add the squad, and every venue re-skins the app with its own look, missions and bingo card. Google Maps walking directions to the next pub are one tap away.
 
 ## Run it
 
@@ -17,6 +17,9 @@ Import this repo in Vercel. Framework preset: Vite. No settings needed.
 
 ## What is in v0.1
 
+- Two modes: pub crawl (addresses, directions) and night in (rounds at home)
+- Like / Nah on every card: disliked cards are binned, liked ones come up more
+- Rate each pub or round; totals save onto the template
 - Crawl builder with reusable templates (saved on the phone), 12 venue vibes, bonus rounds
 - Live mode: route strip, stay timer, Google Maps walking directions, squad drop-outs
 - Games: Imposter, Truth or Dare, Secret missions, Most likely to, Would you rather, Never have I ever, Forfeit wheel, Pub bingo

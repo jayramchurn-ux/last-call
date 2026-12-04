@@ -6,7 +6,7 @@ import type { VibeKey } from './types';
 export function Mat({ vibe, name, sub, size, className }: { vibe: VibeKey; name: string; sub?: string; size?: number; className?: string }) {
   const v = VIBES[vibe];
   const id = useId().replace(/:/g, '');
-  const top = (name || 'Last Orders').toUpperCase();
+  const top = (name || 'Last Call').toUpperCase();
   const fs = top.length > 22 ? 11 : top.length > 14 ? 13 : 15;
   return (
     <svg className={className ?? 'mat'} viewBox="0 0 240 240" width={size} height={size} role="img" aria-label={`${name || 'Venue'} beer mat`}>

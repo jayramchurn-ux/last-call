@@ -9,7 +9,7 @@ import { VIBES } from './data/vibes';
 
 export type Screen =
   | { name: 'home' }
-  | { name: 'build'; id?: string }
+  | { name: 'build'; id?: string; mode?: 'crawl' | 'home' }
   | { name: 'setup'; id: string }
   | { name: 'live' }
   | { name: 'recap' };
@@ -44,7 +44,7 @@ export default function App() {
   return (
     <ToastCtx.Provider value={say}>
       {screen.name === 'home' && <Home store={store} go={setScreen} />}
-      {screen.name === 'build' && <Builder store={store} id={screen.id} go={setScreen} />}
+      {screen.name === 'build' && <Builder store={store} id={screen.id} mode={screen.mode} go={setScreen} />}
       {screen.name === 'setup' && <Setup store={store} id={screen.id} go={setScreen} />}
       {screen.name === 'live' && s && <Live store={store} go={setScreen} />}
       {screen.name === 'recap' && s && <Recap store={store} go={setScreen} />}
@@ -56,7 +56,7 @@ export default function App() {
 export function TopBar({ go, right }: { go: (s: Screen) => void; right?: React.ReactNode }) {
   return (
     <div className="top">
-      <button className="brand" type="button" onClick={() => go({ name: 'home' })}>LAST <span>ORDERS</span></button>
+      <button className="brand" type="button" onClick={() => go({ name: 'home' })}>LAST <span>CALL</span></button>
       {right}
     </div>
   );

@@ -149,6 +149,23 @@ export const VIBES: Record<VibeKey, Vibe> = {
       <g transform="translate(100 120) rotate(-18)"><rect x="-8" y="-6" width="16" height="56" rx="6" fill="#2A2A3A"/><circle cy="-16" r="18" fill="#C9C9D9"/><path d="M-14 -24h28M-16 -14h32" stroke="#8A8AA0" stroke-width="2"/></g>
       <text class="float" x="40" y="90" font-size="24" fill="#2EE6D6">♫</text>`,
   },
+  sofa: {
+    key: 'sofa', label: 'Games night / sofa', font: "'Shrikhand'",
+    bg: '#1C1A3A', panel: '#2A2752', accent: '#FFC94D', accent2: '#FF7A9C', ink: '#1C1A3A',
+    todo: ['Charades round. Films, songs and each other.', 'Everyone shows the funniest photo on their phone. Group votes.', 'Build a blanket fort or rearrange the room for the next round. Laziest helper gets a forfeit.'],
+    missions: ['Get {p} to fetch you something from the kitchen.', 'Change the music without anyone noticing.', 'Steal {p}’s seat and keep it for ten minutes.'],
+    bingo: ['Someone falls asleep', 'Takeaway spill', 'Argument over the TV remote', 'Board game rule dispute'],
+    scene: `<rect x="30" y="104" width="140" height="44" rx="14" fill="#FF7A9C"/>
+      <rect x="22" y="96" width="24" height="56" rx="10" fill="#E85C82"/><rect x="154" y="96" width="24" height="56" rx="10" fill="#E85C82"/>
+      <rect x="46" y="88" width="52" height="30" rx="10" fill="#FF9AB4"/><rect x="102" y="88" width="52" height="30" rx="10" fill="#FF9AB4"/>
+      <rect x="40" y="150" width="8" height="12" fill="#3A2E6B"/><rect x="152" y="150" width="8" height="12" fill="#3A2E6B"/>
+      <rect x="66" y="34" width="68" height="40" rx="4" fill="#0E0C22" stroke="#FFC94D" stroke-width="3"/>
+      <rect x="72" y="40" width="56" height="28" fill="#5BC8F5" class="blink" opacity=".7"/>
+      <g transform="translate(128 120) rotate(20)" class="float"><rect width="18" height="18" rx="3" fill="#FFF6E5"/><circle cx="5" cy="5" r="2" fill="#1C1A3A"/><circle cx="13" cy="13" r="2" fill="#1C1A3A"/><circle cx="9" cy="9" r="2" fill="#1C1A3A"/></g>`,
+  },
 };
+
+/** Vibes that make sense for a night in. All still work, these just come first. */
+export const HOME_VIBES: VibeKey[] = ['sofa', 'cocktail', 'pies', 'karaoke', 'gothic', 'whisky', 'arcade', 'bierhall', 'irish', 'rooftop', 'classic', 'georgian', 'brewery'];
 
 export const VIBE_LIST = Object.values(VIBES);

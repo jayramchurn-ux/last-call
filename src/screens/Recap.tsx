@@ -3,6 +3,8 @@ import { TopBar, useToast } from '../App';
 import { Mat } from '../Mat';
 import type { Store } from '../store';
 import type { Session } from '../types';
+import { Vote } from '../Rate';
+import { words } from '../util';
 
 export function Recap({ store, go }: { store: Store; go: (s: Screen) => void }) {
   const say = useToast();
@@ -17,6 +19,11 @@ export function Recap({ store, go }: { store: Store; go: (s: Screen) => void }) 
   const total = (k: string) => s.players.reduce((n, p) => n + stat(p.id, k), 0);
   const hours = ((s.ended ?? Date.now()) - s.started) / 3600000;
   const visited = Math.min(s.idx + 1, s.crawl.stops.length);
+  const w = words(s.crawl);
+  const vote = (sid: string, k: 'up' | 'down') => store.setSession(x => {
+    const cur = x.votes?.[sid] ?? { up: 0, down: 0 };
+    return { ...x, votes: { ...x.votes, [sid]: { ...cur, [k]: cur[k] + 1 } } };
+  });
 
   const awards: [string, string][] = [];
   const a = (k: string, title: string) => { const p = top(k); if (p) awards.push([p.name, title]); };
@@ -29,8 +36,8 @@ export function Recap({ store, go }: { store: Store; go: (s: Screen) => void }) 
   s.players.filter(p => p.out).forEach(p => awards.push([p.name, 'Irish goodbye']));
 
   const text = [
-    `LAST ORDERS: ${s.crawl.name}`,
-    `${visited} pubs · ${hours.toFixed(1)} hours · ${total('dare')} dares · ${total('forfeit')} forfeits`,
+    `LAST CALL: ${s.crawl.name}`,
+    `${visited} ${w.stops} · ${hours.toFixed(1)} hours · ${total('dare')} dares · ${total('forfeit')} forfeits`,
     `Champion: ${champ?.name} (${champ?.score} pts)`,
     ...ranked.map((p, i) => `${i + 1}. ${p.name} ${p.score}`),
     ...awards.map(([n, t]) => `${t}: ${n}`),
@@ -39,12 +46,12 @@ export function Recap({ store, go }: { store: Store; go: (s: Screen) => void }) 
   return (
     <main className="app">
       <TopBar go={go} />
-      <div className="matwrap"><Mat vibe="classic" name="Last Orders" sub={s.crawl.name} /></div>
+      <div className="matwrap"><Mat vibe="classic" name="Last Call" sub={s.crawl.name} /></div>
       <section className="card recap">
         <p className="kick">Champion of the night</p>
         <h1 className="h1">{champ?.name}</h1>
         <div className="stats">
-          <div><b>{visited}</b><span>pubs</span></div>
+          <div><b>{visited}</b><span>{w.stops}</span></div>
           <div><b>{hours.toFixed(1)}</b><span>hours</span></div>
           <div><b>{total('dare')}</b><span>dares done</span></div>
         </div>
@@ -56,6 +63,20 @@ export function Recap({ store, go }: { store: Store; go: (s: Screen) => void }) 
         {awards.length > 0 && <div className="awards">{awards.map(([n, t], i) => <div key={i}><b>{t}</b> · {n}</div>)}</div>}
       </section>
 
+      <section className="card">
+        <h2 className="h2">Rate the {w.stops}</h2>
+        <p className="small">Keep the winners for next time. Totals save with the {w.kind.toLowerCase()} when you finish.</p>
+        {s.crawl.stops.slice(0, visited).map(st => {
+          const v = s.votes?.[st.id] ?? { up: 0, down: 0 };
+          return (
+            <div key={st.id} style={{ display: 'grid', gap: 6 }}>
+              <b>{st.name}</b>
+              <Vote label={`Rate ${st.name}`} up={v.up} down={v.down} onUp={() => vote(st.id, 'up')} onDown={() => vote(st.id, 'down')} />
+            </div>
+          );
+        })}
+      </section>
+
       <div className="row">
         <button className="btn" type="button" onClick={async () => {
           try { await navigator.clipboard.writeText(text); say('Copied. Paste it in the group chat.'); }
@@ -63,7 +84,7 @@ export function Recap({ store, go }: { store: Store; go: (s: Screen) => void }) 
         }}>Copy for the group chat</button>
         <button className="btn ghost" type="button" onClick={() => { store.setSession(x => ({ ...x, ended: undefined })); go({ name: 'live' }); }}>Not done yet</button>
       </div>
-      <button className="btn ghost wide" type="button" onClick={() => { store.setSession(null); go({ name: 'home' }); }}>Finish and go home</button>
+      <button className="btn ghost wide" type="button" onClick={() => { store.keepVotes(s); store.setSession(null); go({ name: 'home' }); }}>Finish and save ratings</button>
       <p className="small" style={{ textAlign: 'center' }}>Tell the group chat you got home.</p>
     </main>
   );
