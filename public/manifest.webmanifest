@@ -1,0 +1,10 @@
+{
+  "name": "Last Orders",
+  "short_name": "Last Orders",
+  "description": "Pub crawls with games, dares, imposter and live directions.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#17100C",
+  "theme_color": "#17100C",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

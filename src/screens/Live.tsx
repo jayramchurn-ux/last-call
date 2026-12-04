@@ -1,0 +1,176 @@
+import { useEffect, useState } from 'react';
+import type { Screen } from '../App';
+import { TopBar, useToast } from '../App';
+import { Mat } from '../Mat';
+import { VIBES } from '../data/vibes';
+import type { Store } from '../store';
+import type { Session } from '../types';
+import { addLog, award } from '../session';
+import { clock, directionsUrl, mins, pick } from '../util';
+import { GamesHub } from '../games/Hub';
+
+type Tab = 'pub' | 'games' | 'scores';
+
+export function Live({ store, go }: { store: Store; go: (s: Screen) => void }) {
+  const s = store.session as Session;
+  const [tab, setTab] = useState<Tab>('pub');
+  return (
+    <>
+      <main className="app">
+        <TopBar go={go} right={<span className="small">{s.crawl.name}</span>} />
+        {tab === 'pub' && <PubTab store={store} go={go} />}
+        {tab === 'games' && <GamesHub store={store} />}
+        {tab === 'scores' && <ScoresTab store={store} go={go} />}
+      </main>
+      <nav className="tabs" aria-label="Sections">
+        <div className="in">
+          {(['pub', 'games', 'scores'] as Tab[]).map(t => (
+            <button key={t} type="button" aria-current={tab === t ? 'page' : undefined} onClick={() => { setTab(t); window.scrollTo({ top: 0 }); }}>
+              {t === 'pub' ? 'The pub' : t === 'games' ? 'Games' : 'Scores'}
+            </button>
+          ))}
+        </div>
+      </nav>
+    </>
+  );
+}
+
+function useNow(ms = 30000) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), ms); return () => window.clearInterval(t); }, [ms]);
+  return now;
+}
+
+function PubTab({ store, go }: { store: Store; go: (s: Screen) => void }) {
+  const say = useToast();
+  const s = store.session as Session;
+  const now = useNow();
+  const { stops } = s.crawl;
+  const stop = stops[s.idx];
+  const v = VIBES[stop.vibe];
+  const prev = s.idx === 0 ? s.crawl.start : stops[s.idx - 1];
+  const next = stops[s.idx + 1];
+  const home = s.crawl.finish?.name ? s.crawl.finish : s.crawl.start;
+  const here = mins(now - s.arrived);
+  const pct = Math.min(100, (here / stop.stay) * 100);
+  const [todo, setTodo] = useState(() => pick(v.todo));
+  useEffect(() => { setTodo(pick(v.todo)); }, [stop.id]);
+
+  const mainCount = stops.filter(x => !x.bonus).length;
+  const goTo = (i: number) => {
+    store.setSession(x => ({ ...x, idx: i, arrived: Date.now() }));
+    addLog(store, `Arrived at ${stops[i].name}.`);
+  };
+
+  return (
+    <>
+      <div className="route" aria-label="Route">
+        {stops.map((x, i) => (
+          <span key={x.id} style={{ display: 'contents' }}>
+            {i > 0 && <i />}
+            <button type="button" className={i < s.idx ? 'done' : i === s.idx ? 'cur' : ''} aria-label={`Stop ${i + 1}: ${x.name}`} onClick={() => goTo(i)}>{x.bonus ? '?' : i + 1}</button>
+          </span>
+        ))}
+      </div>
+
+      <div className="matwrap"><Mat key={stop.id} vibe={stop.vibe} name={stop.name} sub={stop.bonus ? 'bonus round' : `stop ${s.idx + 1} of ${mainCount}`} /></div>
+      <div style={{ display: 'grid', gap: 4 }}>
+        <p className="kick">{v.label}</p>
+        <h1 className="venue">{stop.name}</h1>
+        <p className="small" style={{ textAlign: 'center' }}>{stop.addr}</p>
+      </div>
+
+      <div className="row">
+        <a className="btn" href={directionsUrl(stop, prev)} target="_blank" rel="noreferrer">Walk here from {prev.name || 'start'}</a>
+      </div>
+
+      <section className="card">
+        <div className="row" style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
+          <b>Here {here} min</b><span className="small">aim for {stop.stay} · in at {clock(s.arrived)}</span>
+        </div>
+        <div style={{ height: 10, borderRadius: 6, background: 'rgba(0,0,0,.3)', overflow: 'hidden' }}>
+          <div style={{ width: `${pct}%`, height: '100%', background: pct >= 100 ? 'var(--accent)' : 'var(--accent2)', transition: 'width .6s' }} />
+        </div>
+        {pct >= 100 && next && <p className="small">Time is up. Drink up and head to {next.name}.</p>}
+        <div className="info">
+          {stop.order && <div><b>Order this</b>{stop.order}</div>}
+          <div><b>Do this here</b>{todo} <button className="btn sm ghost" style={{ marginTop: 8 }} type="button" onClick={() => setTodo(pick(v.todo, todo))}>Another</button></div>
+          {stop.note && <div><b>Good to know</b>{stop.note}</div>}
+          {s.idx >= 2 && <div><b>Pace check</b>Get a round of water in before the next stop.</div>}
+        </div>
+      </section>
+
+      <section className="card">
+        <h2 className="h2">The squad</h2>
+        <div className="chips">
+          {s.players.map(p => (
+            <button key={p.id} type="button" className={`chip${p.out ? ' out' : ''}`} onClick={() => {
+              store.setSession(x => ({ ...x, players: x.players.map(y => (y.id === p.id ? { ...y, out: !y.out } : y)) }));
+              addLog(store, p.out ? `${p.name} is back.` : `${p.name} has gone home.`);
+              say(p.out ? `${p.name} is back in.` : `${p.name} has done an Irish goodbye.`);
+            }}><span className="dot" style={{ background: p.color }} />{p.name}</button>
+          ))}
+        </div>
+        <p className="small">Tap someone when they go home. They drop out of the games.</p>
+      </section>
+
+      <section className="card accent">
+        {next ? (
+          <>
+            <p className="small">{next.bonus ? 'Secret bonus round unlocked' : `Next up: stop ${s.idx + 2}`}</p>
+            <h2 className="h2">{next.bonus ? 'The bonus round' : next.name}</h2>
+            <div className="row">
+              <a className="btn ghost" style={{ color: 'var(--ink)', boxShadow: 'inset 0 0 0 2px var(--ink)' }} href={directionsUrl(next, stop)} target="_blank" rel="noreferrer">Directions</a>
+              <button className="btn alt" type="button" onClick={() => { goTo(s.idx + 1); say(`On to ${next.name}.`); }}>We are here</button>
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="small">That is the last stop</p>
+            <h2 className="h2">Home time</h2>
+            <div className="row">
+              <a className="btn ghost" style={{ color: 'var(--ink)', boxShadow: 'inset 0 0 0 2px var(--ink)' }} href={directionsUrl(home, stop)} target="_blank" rel="noreferrer">Route to {home.name || 'home'}</a>
+              <button className="btn alt" type="button" onClick={() => { store.setSession(x => ({ ...x, ended: Date.now() })); go({ name: 'recap' }); }}>End the night</button>
+            </div>
+          </>
+        )}
+      </section>
+    </>
+  );
+}
+
+function ScoresTab({ store, go }: { store: Store; go: (s: Screen) => void }) {
+  const s = store.session as Session;
+  const ranked = [...s.players].sort((a, b) => b.score - a.score);
+  const [sure, setSure] = useState(false);
+  return (
+    <>
+      <h1 className="h1">Scores</h1>
+      <div className="board">
+        {ranked.map((p, i) => (
+          <div className="r" key={p.id} style={{ opacity: p.out ? 0.5 : 1 }}>
+            <span className="pos">{i + 1}</span>
+            <div>
+              <b style={{ fontFamily: 'Archivo', fontSize: 17, color: 'var(--cream)', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span className="dot" style={{ width: 10, height: 10, borderRadius: '50%', background: p.color, display: 'inline-block' }} />{p.name}
+              </b>
+              <div className="pts" style={{ marginTop: 6 }}>
+                <button className="iconbtn" type="button" aria-label={`Take a point off ${p.name}`} onClick={() => award(store, p.id, -1)}>−</button>
+                <button className="iconbtn" type="button" aria-label={`Give ${p.name} a point`} onClick={() => award(store, p.id, 1)}>+</button>
+              </div>
+            </div>
+            <b>{p.score}</b>
+          </div>
+        ))}
+      </div>
+      <section className="card">
+        <h2 className="h2">Tonight so far</h2>
+        <div className="log">{s.log.slice(0, 20).map((l, i) => <div key={i}>{clock(l.t)} · {l.text}</div>)}</div>
+      </section>
+      <button className="btn ghost wide" type="button" onClick={() => {
+        if (!sure) { setSure(true); window.setTimeout(() => setSure(false), 3000); return; }
+        store.setSession(x => ({ ...x, ended: Date.now() })); go({ name: 'recap' });
+      }}>{sure ? 'Tap again to end the night' : 'End the night'}</button>
+    </>
+  );
+}

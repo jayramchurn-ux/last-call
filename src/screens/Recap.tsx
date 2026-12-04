@@ -1,0 +1,70 @@
+import type { Screen } from '../App';
+import { TopBar, useToast } from '../App';
+import { Mat } from '../Mat';
+import type { Store } from '../store';
+import type { Session } from '../types';
+
+export function Recap({ store, go }: { store: Store; go: (s: Screen) => void }) {
+  const say = useToast();
+  const s = store.session as Session;
+  const ranked = [...s.players].sort((a, b) => b.score - a.score);
+  const champ = ranked[0];
+  const stat = (pid: string, k: string) => s.tally[pid]?.[k] ?? 0;
+  const top = (k: string) => {
+    const best = [...s.players].sort((a, b) => stat(b.id, k) - stat(a.id, k))[0];
+    return best && stat(best.id, k) > 0 ? best : null;
+  };
+  const total = (k: string) => s.players.reduce((n, p) => n + stat(p.id, k), 0);
+  const hours = ((s.ended ?? Date.now()) - s.started) / 3600000;
+  const visited = Math.min(s.idx + 1, s.crawl.stops.length);
+
+  const awards: [string, string][] = [];
+  const a = (k: string, title: string) => { const p = top(k); if (p) awards.push([p.name, title]); };
+  a('dare', 'Dare devil');
+  a('forfeit', 'Bottle job of the night');
+  a('imposterWin', 'Master of lies');
+  a('imposterCaught', 'Worst poker face');
+  a('mission', 'Secret agent');
+  a('voted', 'Most likely to... everything');
+  s.players.filter(p => p.out).forEach(p => awards.push([p.name, 'Irish goodbye']));
+
+  const text = [
+    `LAST ORDERS: ${s.crawl.name}`,
+    `${visited} pubs · ${hours.toFixed(1)} hours · ${total('dare')} dares · ${total('forfeit')} forfeits`,
+    `Champion: ${champ?.name} (${champ?.score} pts)`,
+    ...ranked.map((p, i) => `${i + 1}. ${p.name} ${p.score}`),
+    ...awards.map(([n, t]) => `${t}: ${n}`),
+  ].join('\n');
+
+  return (
+    <main className="app">
+      <TopBar go={go} />
+      <div className="matwrap"><Mat vibe="classic" name="Last Orders" sub={s.crawl.name} /></div>
+      <section className="card recap">
+        <p className="kick">Champion of the night</p>
+        <h1 className="h1">{champ?.name}</h1>
+        <div className="stats">
+          <div><b>{visited}</b><span>pubs</span></div>
+          <div><b>{hours.toFixed(1)}</b><span>hours</span></div>
+          <div><b>{total('dare')}</b><span>dares done</span></div>
+        </div>
+        <div className="board">
+          {ranked.map((p, i) => (
+            <div className="r" key={p.id}><span className="pos">{i + 1}</span><span style={{ fontWeight: 800 }}>{p.name}</span><b>{p.score}</b></div>
+          ))}
+        </div>
+        {awards.length > 0 && <div className="awards">{awards.map(([n, t], i) => <div key={i}><b>{t}</b> · {n}</div>)}</div>}
+      </section>
+
+      <div className="row">
+        <button className="btn" type="button" onClick={async () => {
+          try { await navigator.clipboard.writeText(text); say('Copied. Paste it in the group chat.'); }
+          catch { say('Could not copy here. Screenshot it instead.'); }
+        }}>Copy for the group chat</button>
+        <button className="btn ghost" type="button" onClick={() => { store.setSession(x => ({ ...x, ended: undefined })); go({ name: 'live' }); }}>Not done yet</button>
+      </div>
+      <button className="btn ghost wide" type="button" onClick={() => { store.setSession(null); go({ name: 'home' }); }}>Finish and go home</button>
+      <p className="small" style={{ textAlign: 'center' }}>Tell the group chat you got home.</p>
+    </main>
+  );
+}
