@@ -28,8 +28,12 @@ Import this repo in Vercel. Framework preset: Vite. No settings needed.
 - Scores, night log and a recap to paste in the group chat
 - Arcade games: Perfect pour, Hot potato, Heads up, Bell duel
 
+## AI planner
+
+`api/plan.ts` is a Vercel function that asks Claude to draft a crawl (with web search to check the pubs exist) or a night in. Set `ANTHROPIC_API_KEY` in Vercel → Settings → Environment Variables and redeploy. Optional: `CLAUDE_MODEL` to change the model. Set a monthly spend limit in the Claude Console.
+
 ## Next
 
 - Supabase: host accounts, room codes, live sync across phones, cloud templates
-- Live map with squad dots (Google Maps JS API key in Vercel env)
-- Claude API (server route): draft a crawl from a city, personalised cards
+- Live squad dots on the map
+- Personalised cards from the Claude API

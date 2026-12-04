@@ -7,6 +7,7 @@ import { blankCrawl } from '../data/templates';
 import type { Store } from '../store';
 import type { Crawl, Stop } from '../types';
 import { isHome, placeUrl, uid, words } from '../util';
+import { AiPlan } from './AiPlan';
 
 export function Builder({ store, id, mode, go }: { store: Store; id?: string; mode?: 'crawl' | 'home'; go: (s: Screen) => void }) {
   const say = useToast();
@@ -91,6 +92,8 @@ export function Builder({ store, id, mode, go }: { store: Store; id?: string; mo
           <button className="btn sm alt" type="submit" style={{ alignSelf: 'flex-end', flex: '0 0 auto' }}>Add</button>
         </form>
       </section>
+
+      <AiPlan crawl={c} onPlan={patch => { set(patch); setOpen(null); }} />
 
       <section style={{ display: 'grid', gap: 10 }}>
         <h2 className="h2">{home ? 'The rounds' : 'The route'}</h2>
