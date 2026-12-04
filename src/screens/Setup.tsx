@@ -4,7 +4,8 @@ import { TopBar, useToast } from '../App';
 import { Mat } from '../Mat';
 import type { Store } from '../store';
 import type { Level, Session } from '../types';
-import { PLAYER_COLOURS, uid, words } from '../util';
+import { PLAYER_COLOURS, isHome, uid, words } from '../util';
+import { RouteMap } from '../RouteMap';
 
 const LEVELS: [Level, string, string][] = [
   [1, 'Mild', 'Safe for the work night out'],
@@ -72,6 +73,13 @@ export function Setup({ store, id, go }: { store: Store; id: string; go: (s: Scr
         </div>
         <p className="small">{LEVELS[level - 1][2]}. Every forfeit has a no-drink option.</p>
       </section>
+
+      {!isHome(crawl) && (
+        <section className="card">
+          <h2 className="h2">The route</h2>
+          <RouteMap store={store} crawl={crawl} height={260} />
+        </section>
+      )}
 
       <button className="btn wide" type="button" onClick={start}>Start the night</button>
     </main>

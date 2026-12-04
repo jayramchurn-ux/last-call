@@ -8,6 +8,7 @@ import type { Session } from '../types';
 import { addLog, award } from '../session';
 import { clock, directionsUrl, isHome, mins, pick, words } from '../util';
 import { Vote } from '../Rate';
+import { RouteMap } from '../RouteMap';
 import { GamesHub } from '../games/Hub';
 
 type Tab = 'pub' | 'games' | 'scores';
@@ -55,6 +56,7 @@ function PubTab({ store, go }: { store: Store; go: (s: Screen) => void }) {
   const here = mins(now - s.arrived);
   const pct = Math.min(100, (here / stop.stay) * 100);
   const [todo, setTodo] = useState(() => pick(v.todo));
+  const [showMap, setShowMap] = useState(true);
   useEffect(() => { setTodo(pick(v.todo)); }, [stop.id]);
 
   const mainCount = stops.filter(x => !x.bonus).length;
@@ -92,6 +94,13 @@ function PubTab({ store, go }: { store: Store; go: (s: Screen) => void }) {
         <div className="row">
           <a className="btn" href={directionsUrl(stop, prev)} target="_blank" rel="noreferrer">Walk here from {prev.name || 'start'}</a>
         </div>
+      )}
+
+      {!home_ && (
+        <details className="card" open={showMap} onToggle={e => setShowMap((e.target as HTMLDetailsElement).open)}>
+          <summary className="h2" style={{ cursor: 'pointer' }}>Route map</summary>
+          {showMap && <RouteMap store={store} crawl={s.crawl} current={s.idx} />}
+        </details>
       )}
 
       <section className="card">

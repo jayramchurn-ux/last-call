@@ -171,3 +171,11 @@ a { color: var(--accent2) }
 
 .credit { text-align: center; font-size: 13px; color: var(--muted); padding: 6px 0 12px }
 .credit b { color: var(--accent2) }
+
+/* map */
+.map { position: relative; width: 100%; border-radius: 18px; overflow: hidden; background: #0E0B0A; border: 2px solid var(--line); z-index: 0 }
+.pin { display: grid; place-items: center; border-radius: 50%; border: 3px solid #17100C; font: 800 13px Archivo, sans-serif; box-shadow: 0 3px 8px rgba(0,0,0,.5) }
+.pin.cur { font-size: 16px; border-color: #F4E9D4; animation: pinpulse 1.6s ease-in-out infinite }
+@keyframes pinpulse { 50% { box-shadow: 0 0 0 10px rgba(244,233,212,.18) } }
+.leaflet-container { font: 14px Archivo, system-ui, sans-serif }
+.leaflet-popup-content a { color: #B5532E; font-weight: 800 }

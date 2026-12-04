@@ -2,7 +2,7 @@ export type VibeKey =
   | 'brewery' | 'arcade' | 'gothic' | 'pies' | 'georgian' | 'bierhall'
   | 'cocktail' | 'irish' | 'whisky' | 'classic' | 'rooftop' | 'karaoke' | 'sofa';
 
-export interface Place { name: string; addr: string }
+export interface Place { name: string; addr: string; lat?: number; lng?: number }
 
 export interface Stop extends Place {
   id: string;

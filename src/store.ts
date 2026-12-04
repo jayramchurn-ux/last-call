@@ -70,6 +70,16 @@ export function useStore() {
         })),
       }));
     },
+    /** Remember where a stop is so we only look it up once. id 'start' / 'finish' for the ends. */
+    setCoords(crawlId: string, stopId: string, lat: number, lng: number) {
+      const put = (c: Crawl): Crawl => {
+        if (c.id !== crawlId) return c;
+        if (stopId === 'start') return { ...c, start: { ...c.start, lat, lng } };
+        if (stopId === 'finish' && c.finish) return { ...c, finish: { ...c.finish, lat, lng } };
+        return { ...c, stops: c.stops.map(st => (st.id === stopId ? { ...st, lat, lng } : st)) };
+      };
+      setState(s => ({ ...s, crawls: s.crawls.map(put), session: s.session ? { ...s.session, crawl: put(s.session.crawl) } : s.session }));
+    },
     setSession(fn: Session | null | ((s: Session) => Session)) {
       setState(s => ({
         ...s,
