@@ -177,5 +177,9 @@ a { color: var(--accent2) }
 .pin { display: grid; place-items: center; border-radius: 50%; border: 3px solid #17100C; font: 800 13px Archivo, sans-serif; box-shadow: 0 3px 8px rgba(0,0,0,.5) }
 .pin.cur { font-size: 16px; border-color: #F4E9D4; animation: pinpulse 1.6s ease-in-out infinite }
 @keyframes pinpulse { 50% { box-shadow: 0 0 0 10px rgba(244,233,212,.18) } }
-.leaflet-container { font: 14px Archivo, system-ui, sans-serif }
+.leaflet-container { font: 14px Archivo, system-ui, sans-serif; background: #1b1714 }
+.map .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6) sepia(.25) }
+.map .leaflet-control-attribution { background: rgba(23,16,12,.75); color: #C9B9A0; font-size: 10px }
+.map .leaflet-control-attribution a { color: #F2B233 }
+.map .leaflet-bar a { background: #251A14; color: #F4E9D4; border-color: rgba(244,233,212,.14) }
 .leaflet-popup-content a { color: #B5532E; font-weight: 800 }

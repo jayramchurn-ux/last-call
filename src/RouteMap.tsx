@@ -31,9 +31,10 @@ export function RouteMap({ store, crawl, current, height = 300 }: { store: Store
   useEffect(() => {
     if (!box.current || map.current) return;
     map.current = L.map(box.current, { zoomControl: false, attributionControl: true });
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      maxZoom: 19, subdomains: 'abcd',
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    // Free OpenStreetMap tiles, no key. Darkened in CSS (.map .leaflet-tile-pane) to match the app.
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(map.current);
     L.control.zoom({ position: 'bottomright' }).addTo(map.current);
     layer.current = L.layerGroup().addTo(map.current);
@@ -89,7 +90,8 @@ export function RouteMap({ store, crawl, current, height = 300 }: { store: Store
     if (fin.lat != null && fin.lng != null) pts.push([fin.lat, fin.lng]);
     if (crawl.finish?.name) add(crawl.finish, 'F', '#F4E9D4', '#17100C', false);
     if (pts.length > 1) {
-      L.polyline(pts, { color: '#F4E9D4', weight: 3, opacity: 0.7, dashArray: '6 8' }).addTo(g);
+      L.polyline(pts, { color: '#000', weight: 7, opacity: 0.35 }).addTo(g);
+      L.polyline(pts, { color: '#F4E9D4', weight: 3, opacity: 0.85, dashArray: '2 8', lineCap: 'round' }).addTo(g);
       // Bright line for the leg you are walking now.
       if (current != null) {
         const a = current === 0 ? crawl.start : crawl.stops[current - 1];
