@@ -65,6 +65,7 @@ export function Home({ store, go }: { store: Store; go: (s: Screen) => void }) {
       </section>
 
       <p className="small" style={{ textAlign: 'center' }}>Over-18s only. Drink water, know your last train, and look after each other.</p>
+      <footer className="credit">Made by <b>Jay Ramchurn</b> · © {new Date().getFullYear()}</footer>
     </main>
   );
 }

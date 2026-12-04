@@ -20,5 +20,7 @@
     "typescript": "^5.6.3",
     "vite": "^5.4.11",
     "vite-plugin-singlefile": "^2.0.3"
-  }
+  },
+  "author": "Jay Ramchurn",
+  "description": "Last Call: pub crawl and night-in party game app"
 }

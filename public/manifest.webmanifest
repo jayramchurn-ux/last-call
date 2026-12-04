@@ -1,10 +1,17 @@
 {
   "name": "Last Call",
   "short_name": "Last Call",
-  "description": "Pub crawls with games, dares, imposter and live directions.",
+  "description": "Pub crawls and nights in with games, dares and imposter. Made by Jay Ramchurn.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#17100C",
   "theme_color": "#17100C",
-  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }

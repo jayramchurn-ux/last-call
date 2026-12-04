@@ -1,5 +1,7 @@
 # Last Call
 
+Made by **Jay Ramchurn**. © 2026 Jay Ramchurn.
+
 Pub crawls and nights in, with games. Build a route (or a set of rounds at home), add the squad, and every venue re-skins the app with its own look, missions and bingo card. Google Maps walking directions to the next pub are one tap away.
 
 ## Run it
@@ -24,6 +26,7 @@ Import this repo in Vercel. Framework preset: Vite. No settings needed.
 - Live mode: route strip, stay timer, Google Maps walking directions, squad drop-outs
 - Games: Imposter, Truth or Dare, Secret missions, Most likely to, Would you rather, Never have I ever, Forfeit wheel, Pub bingo
 - Scores, night log and a recap to paste in the group chat
+- Arcade games: Perfect pour, Hot potato, Heads up, Bell duel
 
 ## Next
 

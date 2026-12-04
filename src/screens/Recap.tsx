@@ -41,6 +41,8 @@ export function Recap({ store, go }: { store: Store; go: (s: Screen) => void }) 
     `Champion: ${champ?.name} (${champ?.score} pts)`,
     ...ranked.map((p, i) => `${i + 1}. ${p.name} ${p.score}`),
     ...awards.map(([n, t]) => `${t}: ${n}`),
+    '',
+    `Last Call, made by Jay Ramchurn${location.origin.startsWith('http') ? ` · ${location.origin}` : ''}`,
   ].join('\n');
 
   return (
@@ -86,6 +88,7 @@ export function Recap({ store, go }: { store: Store; go: (s: Screen) => void }) 
       </div>
       <button className="btn ghost wide" type="button" onClick={() => { store.keepVotes(s); store.setSession(null); go({ name: 'home' }); }}>Finish and save ratings</button>
       <p className="small" style={{ textAlign: 'center' }}>Tell the group chat you got home.</p>
+      <footer className="credit">Last Call · made by <b>Jay Ramchurn</b></footer>
     </main>
   );
 }
