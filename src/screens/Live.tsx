@@ -9,6 +9,9 @@ import { addLog, award } from '../session';
 import { clock, directionsUrl, isHome, mins, pick, words } from '../util';
 import { Vote } from '../Rate';
 import { RouteMap } from '../RouteMap';
+import { RoomBar, WhoAmI } from './Room';
+import { tally } from '../store';
+import { myPlayer } from '../session';
 import { GamesHub } from '../games/Hub';
 
 type Tab = 'pub' | 'games' | 'scores';
@@ -20,6 +23,8 @@ export function Live({ store, go }: { store: Store; go: (s: Screen) => void }) {
     <>
       <main className="app">
         <TopBar go={go} right={<span className="small">{s.crawl.name}</span>} />
+        <RoomBar store={store} />
+        <WhoAmI store={store} />
         {tab === 'pub' && <PubTab store={store} go={go} />}
         {tab === 'games' && <GamesHub store={store} />}
         {tab === 'scores' && <ScoresTab store={store} go={go} />}
@@ -62,11 +67,10 @@ function PubTab({ store, go }: { store: Store; go: (s: Screen) => void }) {
   const mainCount = stops.filter(x => !x.bonus).length;
   const home_ = isHome(s.crawl);
   const w = words(s.crawl);
-  const vt = s.votes?.[stop.id] ?? { up: 0, down: 0 };
-  const vote = (k: 'up' | 'down') => store.setSession(x => {
-    const cur = x.votes?.[stop.id] ?? { up: 0, down: 0 };
-    return { ...x, votes: { ...x.votes, [stop.id]: { ...cur, [k]: cur[k] + 1 } } };
-  });
+  const vt = tally(s, stop.id);
+  const me = myPlayer(store);
+  const mine = me ? s.votedBy?.[stop.id]?.[me.id] : undefined;
+  const vote = (k: 'up' | 'down') => castVote(store, stop.id, k);
   const goTo = (i: number) => {
     store.setSession(x => ({ ...x, idx: i, arrived: Date.now() }));
     addLog(store, `Arrived at ${stops[i].name}.`);
@@ -99,7 +103,7 @@ function PubTab({ store, go }: { store: Store; go: (s: Screen) => void }) {
       {!home_ && (
         <details className="card" open={showMap} onToggle={e => setShowMap((e.target as HTMLDetailsElement).open)}>
           <summary className="h2" style={{ cursor: 'pointer' }}>Route map</summary>
-          {showMap && <RouteMap store={store} crawl={s.crawl} current={s.idx} />}
+          {showMap && <RouteMap store={store} crawl={s.crawl} current={s.idx} live />}
         </details>
       )}
 
@@ -122,7 +126,8 @@ function PubTab({ store, go }: { store: Store; go: (s: Screen) => void }) {
       <section className="card">
         <h2 className="h2">Rate {stop.name}</h2>
         <Vote label={`Rate ${stop.name}`} up={vt.up} down={vt.down} onUp={() => vote('up')} onDown={() => vote('down')} />
-        <p className="small">Pass the phone round, one tap each. Totals are saved with the {w.kind.toLowerCase()} so you know what to keep next time{(stop.likes || stop.dislikes) ? ` (so far: ${stop.likes ?? 0} loved, ${stop.dislikes ?? 0} not)` : ''}.</p>
+        {me && <p className="small">{mine ? `You voted ${mine === 'up' ? 'loved it' : 'not for us'}. Tap the other to change.` : 'One vote per phone.'}</p>}
+        <p className="small">{me ? 'Everyone votes on their own phone.' : 'Pass the phone round, one tap each.'} Totals are saved with the {w.kind.toLowerCase()} so you know what to keep next time{(stop.likes || stop.dislikes) ? ` (so far: ${stop.likes ?? 0} loved, ${stop.dislikes ?? 0} not)` : ''}.</p>
       </section>
 
       <section className="card">
@@ -198,4 +203,14 @@ function ScoresTab({ store, go }: { store: Store; go: (s: Screen) => void }) {
       }}>{sure ? 'Tap again to end the night' : 'End the night'}</button>
     </>
   );
+}
+
+/** One vote per phone when online, a simple tally when sharing one phone. */
+export function castVote(store: Store, stopId: string, k: 'up' | 'down') {
+  const meId = store.room?.me;
+  store.setSession(x => {
+    if (meId) return { ...x, votedBy: { ...x.votedBy, [stopId]: { ...(x.votedBy?.[stopId] ?? {}), [meId]: k } } };
+    const cur = x.votes?.[stopId] ?? { up: 0, down: 0 };
+    return { ...x, votes: { ...x.votes, [stopId]: { ...cur, [k]: cur[k] + 1 } } };
+  });
 }

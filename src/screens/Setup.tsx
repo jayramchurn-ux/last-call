@@ -6,6 +6,7 @@ import type { Store } from '../store';
 import type { Level, Session } from '../types';
 import { PLAYER_COLOURS, isHome, uid, words } from '../util';
 import { RouteMap } from '../RouteMap';
+import { canGoOnline } from '../cloud';
 
 const LEVELS: [Level, string, string][] = [
   [1, 'Mild', 'Safe for the work night out'],
@@ -20,6 +21,8 @@ export function Setup({ store, id, go }: { store: Store; id: string; go: (s: Scr
   const [on, setOn] = useState<Record<string, boolean>>(() => Object.fromEntries((crawl?.squad ?? []).map(n => [n, true])));
   const [extra, setExtra] = useState('');
   const [level, setLevel] = useState<Level>(2);
+  const [multi, setMulti] = useState(canGoOnline());
+  const [busy, setBusy] = useState(false);
 
   if (!crawl) { go({ name: 'home' }); return null; }
   const chosen = names.filter(n => on[n]);
@@ -30,7 +33,7 @@ export function Setup({ store, id, go }: { store: Store; id: string; go: (s: Scr
     setExtra('');
   };
 
-  const start = () => {
+  const start = async () => {
     if (chosen.length < 2) { say('You need at least two players.'); return; }
     // Bonus rounds always go last.
     const stops = [...crawl.stops.filter(s => !s.bonus), ...crawl.stops.filter(s => s.bonus)];
@@ -41,9 +44,16 @@ export function Setup({ store, id, go }: { store: Store; id: string; go: (s: Scr
       level, idx: 0, arrived: now, started: now, bingo: {}, tally: {},
       log: [{ t: now, text: `Set off for ${stops[0].name}.` }],
     };
+    if (store.room) store.leaveRoom();
     store.setSession(sess);
     // Remember any new names on the template for next time.
     if (names.length !== crawl.squad.length) store.saveCrawl({ ...crawl, squad: names });
+    if (multi) {
+      setBusy(true);
+      const code = await store.openRoom(sess);
+      setBusy(false);
+      say(code ? `You are online. Room ${code}. Tap Invite to send it to the group.` : 'Could not get online, so this phone runs the game. You can try again from the game screen.');
+    }
     go({ name: 'live' });
   };
 
@@ -81,7 +91,17 @@ export function Setup({ store, id, go }: { store: Store; id: string; go: (s: Scr
         </section>
       )}
 
-      <button className="btn wide" type="button" onClick={start}>Start the night</button>
+      {canGoOnline() && (
+        <section className="card">
+          <h2 className="h2">How are you playing?</h2>
+          <div className="modepick" role="group" aria-label="How are you playing">
+            <button type="button" aria-pressed={multi} onClick={() => setMulti(true)}><b>Everyone's phone</b><span>Room code. Secret cards and votes go to each phone.</span></button>
+            <button type="button" aria-pressed={!multi} onClick={() => setMulti(false)}><b>One phone</b><span>Pass it round. Works with no signal.</span></button>
+          </div>
+        </section>
+      )}
+
+      <button className="btn wide" type="button" disabled={busy} onClick={start}>{busy ? 'Getting online…' : 'Start the night'}</button>
     </main>
   );
 }

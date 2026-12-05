@@ -4,8 +4,10 @@ import { TopBar, useToast } from '../App';
 import { Mat } from '../Mat';
 import type { Store } from '../store';
 import { uid, words } from '../util';
+import { JoinCard } from './Room';
+import { Account } from './Account';
 
-export function Home({ store, go }: { store: Store; go: (s: Screen) => void }) {
+export function Home({ store, go, join }: { store: Store; go: (s: Screen) => void; join?: string }) {
   const say = useToast();
   const [armed, setArmed] = useState<string | null>(null);
   const s = store.session;
@@ -28,10 +30,12 @@ export function Home({ store, go }: { store: Store; go: (s: Screen) => void }) {
         </div>
       )}
 
+      <JoinCard store={store} initial={join} onJoined={() => go({ name: 'live' })} />
+
       <section style={{ display: 'grid', gap: 10 }}>
         <div className="row" style={{ alignItems: 'baseline', justifyContent: 'space-between' }}>
           <h2 className="h2">Your nights</h2>
-          <span className="small">Saved on this phone</span>
+          <span className="small">{store.account.email ? 'Backed up to your account' : 'Saved on this phone'}</span>
         </div>
         {crawls.length === 0 && <p className="small">Nothing saved yet. Build your first night below.</p>}
         {crawls.map(c => {
@@ -63,6 +67,8 @@ export function Home({ store, go }: { store: Store; go: (s: Screen) => void }) {
           <button className="btn alt" type="button" onClick={() => go({ name: 'build', mode: 'home' })}>New night in</button>
         </div>
       </section>
+
+      <Account store={store} />
 
       <p className="small" style={{ textAlign: 'center' }}>Over-18s only. Drink water, know your last train, and look after each other.</p>
       <footer className="credit">Made by <b>Jay Ramchurn</b> · © {new Date().getFullYear()}</footer>

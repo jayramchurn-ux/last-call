@@ -45,6 +45,23 @@ export interface Session {
   bingo: Record<string, boolean[]>;   // stop id -> 9 cells
   tally: Record<string, Record<string, number>>; // player id -> stat -> count
   log: LogItem[];
-  votes?: Record<string, { up: number; down: number }>; // stop id -> tonight's likes
+  votes?: Record<string, { up: number; down: number }>; // stop id -> tonight's likes (one shared phone)
+  votedBy?: Record<string, Record<string, 'up' | 'down'>>; // stop id -> player id -> vote (one per phone)
+  games?: { imp?: ImposterGame; mis?: MissionGame };
+  phones?: string[];  // players who have their own phone in an online game   // shared game state, so every phone sees it
   ended?: number;
 }
+
+export interface ImposterGame {
+  id: string; cat: string; hint: boolean; word: string; imp: string; order: string[];
+  phase: 'deal' | 'talk' | 'vote' | 'reveal' | 'done'; talkAt?: number; voted?: string;
+  seen: string[];   // players who have looked at their card
+}
+
+export interface MissionGame {
+  id: string; stop: string; list: { pid: string; raw: string; text: string }[];
+  phase: 'deal' | 'play' | 'score'; seen: string[]; scored: Record<string, boolean>;
+}
+
+/** Where this phone is in an online game. */
+export interface RoomLink { code: string; host: boolean; me?: string }

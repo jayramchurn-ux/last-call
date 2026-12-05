@@ -4,6 +4,8 @@ import { Mat } from '../Mat';
 import type { Store } from '../store';
 import type { Session } from '../types';
 import { Vote } from '../Rate';
+import { tally } from '../store';
+import { castVote } from './Live';
 import { words } from '../util';
 
 export function Recap({ store, go }: { store: Store; go: (s: Screen) => void }) {
@@ -20,10 +22,7 @@ export function Recap({ store, go }: { store: Store; go: (s: Screen) => void }) 
   const hours = ((s.ended ?? Date.now()) - s.started) / 3600000;
   const visited = Math.min(s.idx + 1, s.crawl.stops.length);
   const w = words(s.crawl);
-  const vote = (sid: string, k: 'up' | 'down') => store.setSession(x => {
-    const cur = x.votes?.[sid] ?? { up: 0, down: 0 };
-    return { ...x, votes: { ...x.votes, [sid]: { ...cur, [k]: cur[k] + 1 } } };
-  });
+  const vote = (sid: string, k: 'up' | 'down') => castVote(store, sid, k);
 
   const awards: [string, string][] = [];
   const a = (k: string, title: string) => { const p = top(k); if (p) awards.push([p.name, title]); };
@@ -69,7 +68,7 @@ export function Recap({ store, go }: { store: Store; go: (s: Screen) => void }) 
         <h2 className="h2">Rate the {w.stops}</h2>
         <p className="small">Keep the winners for next time. Totals save with the {w.kind.toLowerCase()} when you finish.</p>
         {s.crawl.stops.slice(0, visited).map(st => {
-          const v = s.votes?.[st.id] ?? { up: 0, down: 0 };
+          const v = tally(s, st.id);
           return (
             <div key={st.id} style={{ display: 'grid', gap: 6 }}>
               <b>{st.name}</b>
@@ -86,7 +85,7 @@ export function Recap({ store, go }: { store: Store; go: (s: Screen) => void }) 
         }}>Copy for the group chat</button>
         <button className="btn ghost" type="button" onClick={() => { store.setSession(x => ({ ...x, ended: undefined })); go({ name: 'live' }); }}>Not done yet</button>
       </div>
-      <button className="btn ghost wide" type="button" onClick={() => { store.keepVotes(s); store.setSession(null); go({ name: 'home' }); }}>Finish and save ratings</button>
+      <button className="btn ghost wide" type="button" onClick={() => { store.keepVotes(s); store.leaveRoom(); store.setSession(null); go({ name: 'home' }); }}>Finish and save ratings</button>
       <p className="small" style={{ textAlign: 'center' }}>Tell the group chat you got home.</p>
       <footer className="credit">Last Call · made by <b>Jay Ramchurn</b></footer>
     </main>

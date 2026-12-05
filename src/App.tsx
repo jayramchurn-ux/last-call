@@ -19,8 +19,16 @@ export const useToast = () => useContext(ToastCtx);
 
 export default function App() {
   const store = useStore();
+  const [join] = useState(() => {
+    try {
+      const sp = new URLSearchParams(location.search);
+      const q = sp.get('join');
+      if (q) { sp.delete('join'); history.replaceState(null, '', location.pathname + (sp.toString() ? `?${sp}` : '')); }
+      return q?.toUpperCase() ?? undefined;
+    } catch { return undefined; }
+  });
   const [screen, setScreen] = useState<Screen>(() =>
-    store.session && !store.session.ended ? { name: 'live' } : { name: 'home' });
+    !join && store.session && !store.session.ended ? { name: 'live' } : { name: 'home' });
   const [toast, setToast] = useState<string | null>(null);
 
   const say = useCallback((t: string) => {
@@ -43,7 +51,7 @@ export default function App() {
 
   return (
     <ToastCtx.Provider value={say}>
-      {screen.name === 'home' && <Home store={store} go={setScreen} />}
+      {screen.name === 'home' && <Home store={store} go={setScreen} join={join} />}
       {screen.name === 'build' && <Builder store={store} id={screen.id} mode={screen.mode} go={setScreen} />}
       {screen.name === 'setup' && <Setup store={store} id={screen.id} go={setScreen} />}
       {screen.name === 'live' && s && <Live store={store} go={setScreen} />}
