@@ -8,7 +8,8 @@ import { ForfeitWheel } from './Wheel';
 import { Bingo } from './Bingo';
 import { Missions } from './Missions';
 import { BellDuel, HeadsUp, HotPotato, PerfectPour } from './Arcade';
-import { words } from '../util';
+import { isQuick, words } from '../util';
+import { VIBE_LIST } from '../data/vibes';
 
 type G = 'td' | 'wyr' | 'nhie' | 'ml' | 'imp' | 'wheel' | 'bingo' | 'mission' | 'pour' | 'potato' | 'heads' | 'bell';
 
@@ -60,10 +61,26 @@ export function GamesHub({ store }: { store: Store }) {
   return (
     <>
       <div style={{ display: 'grid', gap: 4 }}>
-        <p className="kick" style={{ textAlign: 'left' }}>{words(s.crawl).Stop}: {stop.name}</p>
+        <p className="kick" style={{ textAlign: 'left' }}>{isQuick(s.crawl) ? `Mood: ${v.label}` : `${words(s.crawl).Stop}: ${stop.name}`}</p>
         <h1 className="h1">Games</h1>
-        <p className="lede">Missions, bingo and the look change every {words(s.crawl).stop}. This one is {v.label.toLowerCase()}. Tap Like or Nah on any card to tune the deck.</p>
+        <p className="lede">{isQuick(s.crawl) ? 'Pick a mood to change the look, the missions and the bingo card.' : `Missions, bingo and the look change every ${words(s.crawl).stop}. This one is ${v.label.toLowerCase()}.`} Tap Like or Nah on any card to tune the deck.</p>
       </div>
+      {isQuick(s.crawl) && (
+        <section className="card">
+          <div className="seg" role="group" aria-label="Where are you playing">
+            <button type="button" aria-pressed={!!s.crawl.athome} onClick={() => store.setSession(x => ({ ...x, crawl: { ...x.crawl, athome: true } }))}>At home</button>
+            <button type="button" aria-pressed={!s.crawl.athome} onClick={() => store.setSession(x => ({ ...x, crawl: { ...x.crawl, athome: false } }))}>Out at a bar</button>
+          </div>
+          <div className="chips">
+            {VIBE_LIST.map(vb => (
+              <button key={vb.key} type="button" className="chip" aria-pressed={stop.vibe === vb.key}
+                onClick={() => store.setSession(x => ({ ...x, crawl: { ...x.crawl, stops: x.crawl.stops.map((st, i) => (i === 0 ? { ...st, vibe: vb.key } : st)) } }))}>
+                {vb.label.split(' / ')[0]}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
       <div className="gamegrid">
         {GAMES.map(([k, t, d]) => (
           <button key={k} type="button" className="gtile" onClick={() => { setG(k); window.scrollTo({ top: 0 }); }}>

@@ -6,7 +6,7 @@ import { VIBES } from '../data/vibes';
 import type { Store } from '../store';
 import type { Session } from '../types';
 import { addLog, award } from '../session';
-import { clock, directionsUrl, isHome, mins, pick, words } from '../util';
+import { clock, directionsUrl, isHome, isQuick, mins, pick, words } from '../util';
 import { Vote } from '../Rate';
 import { RouteMap } from '../RouteMap';
 import { RoomBar, WhoAmI } from './Room';
@@ -18,7 +18,9 @@ type Tab = 'pub' | 'games' | 'scores';
 
 export function Live({ store, go }: { store: Store; go: (s: Screen) => void }) {
   const s = store.session as Session;
-  const [tab, setTab] = useState<Tab>('pub');
+  const quick = isQuick(s.crawl);
+  const [tab, setTab] = useState<Tab>(quick ? 'games' : 'pub');
+  const tabs: Tab[] = quick ? ['games', 'scores'] : ['pub', 'games', 'scores'];
   return (
     <>
       <main className="app">
@@ -30,8 +32,8 @@ export function Live({ store, go }: { store: Store; go: (s: Screen) => void }) {
         {tab === 'scores' && <ScoresTab store={store} go={go} />}
       </main>
       <nav className="tabs" aria-label="Sections">
-        <div className="in">
-          {(['pub', 'games', 'scores'] as Tab[]).map(t => (
+        <div className="in" style={{ gridTemplateColumns: `repeat(${tabs.length}, 1fr)` }}>
+          {tabs.map(t => (
             <button key={t} type="button" aria-current={tab === t ? 'page' : undefined} onClick={() => { setTab(t); window.scrollTo({ top: 0 }); }}>
               {t === 'pub' ? (isHome(s.crawl) ? 'This round' : 'The pub') : t === 'games' ? 'Games' : 'Scores'}
             </button>
@@ -117,7 +119,7 @@ function PubTab({ store, go }: { store: Store; go: (s: Screen) => void }) {
         {pct >= 100 && next && <p className="small">Time is up. {home_ ? `On to ${next.bonus ? 'the bonus round' : next.name}.` : `Drink up and head to ${next.bonus ? 'the bonus round' : next.name}.`}</p>}
         <div className="info">
           {stop.order && <div><b>{home_ ? 'On the menu' : 'Order this'}</b>{stop.order}</div>}
-          <div><b>Do this here</b>{todo} <button className="btn sm ghost" style={{ marginTop: 8 }} type="button" onClick={() => setTodo(pick(v.todo, todo))}>Another</button></div>
+          <div><b>Do this here</b>{todo} <button className="btn sm ghost" style={{ marginTop: 8, display: 'flex' }} type="button" onClick={() => setTodo(pick(v.todo, todo))}>Another</button></div>
           {stop.note && <div><b>Good to know</b>{stop.note}</div>}
           {s.idx >= 2 && <div><b>Pace check</b>Get a round of water in before the next {w.stop}.</div>}
         </div>

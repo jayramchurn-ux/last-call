@@ -3,7 +3,7 @@ import type { Screen } from '../App';
 import { TopBar, useToast } from '../App';
 import { Mat } from '../Mat';
 import type { Store } from '../store';
-import { uid, words } from '../util';
+import { isQuick, uid, words } from '../util';
 import { JoinCard } from './Room';
 import { Account } from './Account';
 
@@ -25,10 +25,16 @@ export function Home({ store, go, join }: { store: Store; go: (s: Screen) => voi
       {s && !s.ended && (
         <div className="card accent">
           <h2 className="h2">{s.crawl.name || 'Your night'} is still going</h2>
-          <p className="small">{words(s.crawl).Stop} {s.idx + 1} of {s.crawl.stops.length}: {s.crawl.stops[s.idx]?.name}</p>
+          <p className="small">{isQuick(s.crawl) ? `${s.players.length} players · games only` : `${words(s.crawl).Stop} ${s.idx + 1} of ${s.crawl.stops.length}: ${s.crawl.stops[s.idx]?.name}`}</p>
           <button className="btn ghost" style={{ color: 'var(--ink)', boxShadow: 'inset 0 0 0 2px var(--ink)' }} type="button" onClick={() => go({ name: 'live' })}>Back to the night</button>
         </div>
       )}
+
+      <section className="card accent">
+        <h2 className="h2">Just play</h2>
+        <p className="small">No route, no rounds. Straight into Imposter, dares, missions and the rest, at home or in the pub.</p>
+        <button className="btn ghost" style={{ color: 'var(--ink)', boxShadow: 'inset 0 0 0 2px var(--ink)' }} type="button" onClick={() => go({ name: 'setup', id: 'quick' })}>Start a game night</button>
+      </section>
 
       <JoinCard store={store} initial={join} onJoined={() => go({ name: 'live' })} />
 

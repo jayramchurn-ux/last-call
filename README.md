@@ -19,7 +19,7 @@ Import this repo in Vercel. Framework preset: Vite. No settings needed.
 
 ## What is in v0.1
 
-- Two modes: pub crawl (addresses, directions) and night in (rounds at home)
+- Three ways to play: pub crawl (addresses, directions), night in (rounds at home), or Just play (games only, pick a mood)
 - Like / Nah on every card: disliked cards are binned, liked ones come up more
 - Rate each pub or round; totals save onto the template
 - Crawl builder with reusable templates (saved on the phone), 12 venue vibes, bonus rounds

@@ -4,7 +4,7 @@ import { TopBar, useToast } from '../App';
 import { Mat } from '../Mat';
 import type { Store } from '../store';
 import type { Level, Session } from '../types';
-import { PLAYER_COLOURS, isHome, uid, words } from '../util';
+import { PLAYER_COLOURS, isHome, isQuick, quickCrawl, uid, words } from '../util';
 import { RouteMap } from '../RouteMap';
 import { canGoOnline } from '../cloud';
 
@@ -16,7 +16,9 @@ const LEVELS: [Level, string, string][] = [
 
 export function Setup({ store, id, go }: { store: Store; id: string; go: (s: Screen) => void }) {
   const say = useToast();
-  const crawl = store.crawls.find(c => c.id === id);
+  // 'quick' is a games-only night. Start with the squad from the most recent night.
+  const lastSquad = [...store.crawls].sort((a, b) => b.updated - a.updated).find(c => c.squad.length)?.squad ?? [];
+  const crawl = id === 'quick' ? quickCrawl(lastSquad) : store.crawls.find(c => c.id === id);
   const [names, setNames] = useState<string[]>(crawl?.squad ?? []);
   const [on, setOn] = useState<Record<string, boolean>>(() => Object.fromEntries((crawl?.squad ?? []).map(n => [n, true])));
   const [extra, setExtra] = useState('');
@@ -47,7 +49,7 @@ export function Setup({ store, id, go }: { store: Store; id: string; go: (s: Scr
     if (store.room) store.leaveRoom();
     store.setSession(sess);
     // Remember any new names on the template for next time.
-    if (names.length !== crawl.squad.length) store.saveCrawl({ ...crawl, squad: names });
+    if (!isQuick(crawl) && names.length !== crawl.squad.length) store.saveCrawl({ ...crawl, squad: names });
     if (multi) {
       setBusy(true);
       const code = await store.openRoom(sess);
@@ -60,7 +62,7 @@ export function Setup({ store, id, go }: { store: Store; id: string; go: (s: Scr
   return (
     <main className="app">
       <TopBar go={go} right={<button className="btn sm ghost" type="button" onClick={() => go({ name: 'home' })}>Back</button>} />
-      <div className="matwrap"><Mat vibe={crawl.stops[0]?.vibe ?? 'classic'} name={crawl.name} sub={[`${crawl.stops.length} ${words(crawl).stops}`, crawl.city].filter(Boolean).join(' · ')} /></div>
+      <div className="matwrap"><Mat vibe={crawl.stops[0]?.vibe ?? 'classic'} name={crawl.name} sub={isQuick(crawl) ? 'just the games' : [`${crawl.stops.length} ${words(crawl).stops}`, crawl.city].filter(Boolean).join(' · ')} /></div>
       <h1 className="h1" style={{ textAlign: 'center' }}>Who is out tonight?</h1>
 
       <section className="card">
@@ -84,7 +86,7 @@ export function Setup({ store, id, go }: { store: Store; id: string; go: (s: Scr
         <p className="small">{LEVELS[level - 1][2]}. Every forfeit has a no-drink option.</p>
       </section>
 
-      {!isHome(crawl) && (
+      {!isHome(crawl) && !isQuick(crawl) && (
         <section className="card">
           <h2 className="h2">The route</h2>
           <RouteMap store={store} crawl={crawl} height={260} />

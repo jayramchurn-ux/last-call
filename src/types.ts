@@ -15,11 +15,12 @@ export interface Stop extends Place {
   dislikes?: number;
 }
 
-export type Mode = 'crawl' | 'home';
+export type Mode = 'crawl' | 'home' | 'quick';
 
 export interface Crawl {
   id: string;
-  mode?: Mode;         // missing means a pub crawl
+  mode?: Mode;         // missing means a pub crawl; 'quick' is games only, no route
+  athome?: boolean;    // quick games: playing at home rather than out
   name: string;
   city: string;
   start: Place;

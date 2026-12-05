@@ -6,7 +6,7 @@ import type { Session } from '../types';
 import { Vote } from '../Rate';
 import { tally } from '../store';
 import { castVote } from './Live';
-import { words } from '../util';
+import { isQuick, words } from '../util';
 
 export function Recap({ store, go }: { store: Store; go: (s: Screen) => void }) {
   const say = useToast();
@@ -36,7 +36,7 @@ export function Recap({ store, go }: { store: Store; go: (s: Screen) => void }) 
 
   const text = [
     `LAST CALL: ${s.crawl.name}`,
-    `${visited} ${w.stops} · ${hours.toFixed(1)} hours · ${total('dare')} dares · ${total('forfeit')} forfeits`,
+    `${isQuick(s.crawl) ? 'Game night' : `${visited} ${w.stops}`} · ${hours.toFixed(1)} hours · ${total('dare')} dares · ${total('forfeit')} forfeits`,
     `Champion: ${champ?.name} (${champ?.score} pts)`,
     ...ranked.map((p, i) => `${i + 1}. ${p.name} ${p.score}`),
     ...awards.map(([n, t]) => `${t}: ${n}`),
@@ -52,7 +52,7 @@ export function Recap({ store, go }: { store: Store; go: (s: Screen) => void }) 
         <p className="kick">Champion of the night</p>
         <h1 className="h1">{champ?.name}</h1>
         <div className="stats">
-          <div><b>{visited}</b><span>{w.stops}</span></div>
+          {isQuick(s.crawl) ? <div><b>{s.players.length}</b><span>players</span></div> : <div><b>{visited}</b><span>{w.stops}</span></div>}
           <div><b>{hours.toFixed(1)}</b><span>hours</span></div>
           <div><b>{total('dare')}</b><span>dares done</span></div>
         </div>
@@ -64,7 +64,7 @@ export function Recap({ store, go }: { store: Store; go: (s: Screen) => void }) 
         {awards.length > 0 && <div className="awards">{awards.map(([n, t], i) => <div key={i}><b>{t}</b> · {n}</div>)}</div>}
       </section>
 
-      <section className="card">
+      {!isQuick(s.crawl) && <section className="card">
         <h2 className="h2">Rate the {w.stops}</h2>
         <p className="small">Keep the winners for next time. Totals save with the {w.kind.toLowerCase()} when you finish.</p>
         {s.crawl.stops.slice(0, visited).map(st => {
@@ -76,7 +76,7 @@ export function Recap({ store, go }: { store: Store; go: (s: Screen) => void }) 
             </div>
           );
         })}
-      </section>
+      </section>}
 
       <div className="row">
         <button className="btn" type="button" onClick={async () => {

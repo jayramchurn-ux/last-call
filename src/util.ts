@@ -49,12 +49,22 @@ export function clock(t: number) {
   return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
-export const isHome = (c: Crawl) => c.mode === 'home';
-/** Words that change between a pub crawl and a night in. */
+export const isHome = (c: Crawl) => c.mode === 'home' || (c.mode === 'quick' && !!c.athome);
+export const isQuick = (c: Crawl) => c.mode === 'quick';
+/** Words that change between a pub crawl, a night in and just playing games. */
 export function words(c: Crawl) {
+  if (isQuick(c)) return { stop: 'game', stops: 'games', Stop: 'Mood', Stops: 'Games', kind: 'Game night' };
   return isHome(c)
     ? { stop: 'round', stops: 'rounds', Stop: 'Round', Stops: 'Rounds', kind: 'Night in' }
     : { stop: 'pub', stops: 'pubs', Stop: 'Pub', Stops: 'Pubs', kind: 'Pub crawl' };
 }
 /** Missions and bingo squares that need a bar or strangers make no sense on the sofa. */
 export const homeSafe = (t: string) => !/stranger|staff|bartender|barman|regular|bouncer|table with|sticky carpet|fruit machine/i.test(t);
+
+/** A games-only night: one "stop" that just sets the mood. Not saved as a template. */
+export function quickCrawl(squad: string[]): Crawl {
+  return {
+    id: 'quick', mode: 'quick', athome: true, name: 'Game night', city: '', start: { name: '', addr: '' }, squad, updated: Date.now(),
+    stops: [{ id: 'mood', name: 'Game night', addr: '', vibe: 'sofa', stay: 600 }],
+  };
+}
